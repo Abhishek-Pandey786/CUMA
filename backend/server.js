@@ -6,13 +6,31 @@ const { exec } = require('child_process');
 const path = require('path');
 const http = require('http');
 const nodemailer = require('nodemailer');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+
+// Fail fast if any required configuration is missing (names only are reported)
+const REQUIRED_ENV = [
+  'GMAIL_USER',
+  'GMAIL_APP_PASSWORD',
+  'DB_HOST',
+  'DB_USER',
+  'DB_PASSWORD',
+  'DB_NAME',
+  'JWT_SECRET'
+];
+for (const name of REQUIRED_ENV) {
+  if (!process.env[name]) {
+    console.error(`Missing required environment variable: ${name}`);
+    process.exit(1);
+  }
+}
 
 // Email configuration
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: 'cmike6294@gmail.com',
-    pass: 'owig npdv gdyo wapn'  // App-specific password
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_APP_PASSWORD
   }
 });
 
@@ -31,14 +49,14 @@ app.use(express.json());
 
 // MySQL connection
 const connection = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',
-  password: 'Abhishek@8122',
-  database: 'cuma_db'
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME
 });
 
 // JWT secret key
-const JWT_SECRET = 'cuma-admin-secret-key-2024-secure-123!@#';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 // Add these constants at the top with your other configurations
 const PYTHON_ENV_PATH = path.join(__dirname, '..', 'Multilingual-AI-Assistant-main', 'llmapp', 'Scripts');
@@ -769,7 +787,7 @@ app.delete('/api/faculty/courses/:courseId', async (req, res) => {
   }
 });
 
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
@@ -834,7 +852,7 @@ app.get('/api/admin/dashboard-stats', async (req, res) => {
 // Helper function to send verification email
 async function sendVerificationEmail(email, code) {
   const mailOptions = {
-    from: 'cmike6294@gmail.com',
+    from: process.env.GMAIL_USER,
     to: email,
     subject: 'CUMA - Password Reset Verification Code',
     html: `
